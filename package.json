@@ -2,7 +2,7 @@
 	"name": "cinelorem",
 	"displayName": "CineLorem",
 	"description": "A simple extension for VS Code to insert random movie quotes, inspired by iconic film lines, as an alternative to Lorem Ipsum.",
-	"version": "1.0.1",
+	"version": "1.0.3",
 	"icon": "images/icon.png",
 	"publisher": "saibal",
 	"license": "MIT",

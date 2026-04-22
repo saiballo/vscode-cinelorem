@@ -5,7 +5,7 @@
 * Created: 21/04/2026 (17:17:13)
 * Created by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
-* Last update: 22/04/2026 (10:52:14)
+* Last update: 22/04/2026 (12:04:16)
 * Updated by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
 * Copyleft: 2026 - Tutti i diritti riservati
@@ -210,7 +210,7 @@ const getStringForParagraph = (count, allowDuplicatesInParagraph) => {
 		return ["cinelorem dataset error."];
 	}
 
-	if (allowDuplicatesInParagraph === true) {
+	if (allowDuplicatesInParagraph) {
 
 		const selected = [];
 
