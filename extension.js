@@ -5,7 +5,7 @@
 * Created: 21/04/2026 (17:17:13)
 * Created by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
-* Last update: 22/04/2026 (12:04:16)
+* Last update: 27/04/2026 (15:43:30)
 * Updated by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
 * Copyleft: 2026 - Tutti i diritti riservati
@@ -30,7 +30,8 @@ const getConfig = () => {
 		"defaultParagraphCount": Number(config.get("defaultParagraphCount", 3)),
 		"allowDuplicatesInParagraph": config.get("allowDuplicatesInParagraph", false) === true,
 		"datasetFile": String(config.get("datasetFile", "")).trim(),
-		"datasetCustom": config.get("datasetCustom", [])
+		"datasetCustom": config.get("datasetCustom", []),
+		"bundledDataset": String(config.get("bundledDataset", "it")).trim()
 	};
 };
 
@@ -121,12 +122,14 @@ const resolvePhrasesFilePath = (filePath) => {
 	return extensionCandidate;
 };
 
-const loadBundledString = () => {
+const loadBundledString = (bundledDataset) => {
 
-	const bundledFilePath = path.join(__dirname, "data", "dataset.json");
-	const bundledDataset = readJsonArrayFile(bundledFilePath);
+	const safeBundledDataset = bundledDataset === "en" ? "en" : "it";
+	const bundledFileName = safeBundledDataset === "en" ? "dataset_en.json" : "dataset_it.json";
+	const bundledFilePath = path.join(__dirname, "data", bundledFileName);
+	const bundledDatasetList = readJsonArrayFile(bundledFilePath);
 
-	if (bundledDataset !== null) return bundledDataset;
+	if (bundledDatasetList !== null) return bundledDatasetList;
 
 	return ["cinelorem dataset error."];
 };
@@ -171,7 +174,7 @@ const getString = () => {
 		}
 	}
 
-	return loadBundledString();
+	return loadBundledString(config["bundledDataset"]);
 };
 
 const getRandomString = () => {
@@ -264,22 +267,24 @@ const generateParagraph = () => {
 const generateMultipleParagraphs = async () => {
 
 	const config = getConfig();
-	const items = [];
 
-	for (let i = 1; i <= 10; i += 1) {
-
-		items.push(i.toString());
-	}
-
-	const defaultValue = String(config["defaultParagraphCount"]);
-	const defaultIndex = Math.max(0, items.indexOf(defaultValue));
-
-	const count = await vscode.window.showQuickPick(items, {
+	const count = await vscode.window.showInputBox({
 		"placeHolder": "How many paragraphs do you want to insert?",
-		"activeItem": items[defaultIndex]
+		"value": String(config["defaultParagraphCount"]),
+		"validateInput": (value) => {
+
+			const parsedValue = Number.parseInt(value, 10);
+
+			if (Number.isNaN(parsedValue) || parsedValue < 1) {
+
+				return "Please enter a number greater than 0.";
+			}
+
+			return null;
+		}
 	});
 
-	if (!count) return;
+	if (typeof count === "undefined") return;
 
 	insertText(buildMultipleParagraphs(Number.parseInt(count, 10)));
 };

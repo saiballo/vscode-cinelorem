@@ -1,6 +1,6 @@
 # CineLorem
 
-> CineLorem is a simple VS Code extension that inserts random movie quotes inspired by iconic film lines, as an alternative to Lorem Ipsum (Default: Italian quotes).
+> CineLorem is a simple VS Code extension that inserts random movie quotes inspired by iconic film lines, as an alternative to Lorem Ipsum (Default: Italian and English quotes).
 
 ![](https://img.shields.io/badge/Made%20with%20love%20and-node-blue)
 [![MIT license](https://img.shields.io/badge/License-MIT-green.svg)](https://lbesson.mit-license.org/)
