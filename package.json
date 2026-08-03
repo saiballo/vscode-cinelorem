@@ -108,6 +108,9 @@
 			}
 		}
 	},
+	"scripts": {
+		"package": "npx @vscode/vsce package"
+	},
 	"files": [
 		"extension.js",
 		"data",
