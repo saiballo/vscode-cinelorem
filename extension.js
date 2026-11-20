@@ -5,7 +5,7 @@
 * Created: 21/04/2026 (17:17:13)
 * Created by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
-* Last update: 27/04/2026 (15:43:30)
+* Last update: 14/10/2026 (19:45:36)
 * Updated by: Lorenzo Saibal Forti <lorenzo.forti@gmail.com>
 *
 * Copyleft: 2026 - Tutti i diritti riservati
@@ -21,6 +21,21 @@ const vscode = require("vscode");
 
 const deactivate = () => {};
 
+/**
+ * Recupera e normalizza la configurazione dell'estensione Cinelorem.
+ *
+ * Converte i valori numerici e testuali nelle forme attese e applica i
+ * valori predefiniti quando una preferenza non è configurata.
+ *
+ * @returns {{
+ *     sentencesPerParagraph: number,
+ *     defaultParagraphCount: number,
+ *     allowDuplicatesInParagraph: boolean,
+ *     datasetFile: string,
+ *     datasetCustom: *,
+ *     bundledDataset: string
+ * }} Configurazione normalizzata dell'estensione.
+ */
 const getConfig = () => {
 
 	const config = vscode.workspace.getConfiguration("cinelorem");
@@ -35,6 +50,13 @@ const getConfig = () => {
 	};
 };
 
+/**
+ * Sostituisce ogni selezione dell'editor attivo con il testo fornito.
+ *
+ * Non esegue alcuna modifica se non è disponibile un editor attivo.
+ *
+ * @param {string} text Testo da inserire nelle selezioni correnti.
+ */
 const insertText = (text) => {
 
 	const editor = vscode.window.activeTextEditor;
@@ -50,11 +72,22 @@ const insertText = (text) => {
 	});
 };
 
+/**
+ * Genera un intero casuale non negativo minore di un limite esclusivo.
+ *
+ * @param {number} max Limite superiore esclusivo.
+ * @returns {number} Intero casuale compreso tra 0 e `max - 1`.
+ */
 const getRandomInt = (max) => {
 
 	return Math.floor(Math.random() * max);
 };
 
+/**
+ * Restituisce il percorso locale della prima cartella aperta nel workspace.
+ *
+ * @returns {string|null} Il percorso della cartella principale oppure `null` se non è disponibile.
+ */
 const getWorkspaceRootPath = () => {
 
 	if (typeof vscode.workspace.workspaceFolders === "undefined" || vscode.workspace.workspaceFolders === null || vscode.workspace.workspaceFolders.length === 0) {
@@ -65,6 +98,12 @@ const getWorkspaceRootPath = () => {
 	return vscode.workspace.workspaceFolders[0].uri.fsPath;
 };
 
+/**
+ * Normalizza un elenco mantenendo solo stringhe non vuote e prive di spazi superflui.
+ *
+ * @param {unknown} list Valore da normalizzare.
+ * @returns {string[]} Elenco di stringhe normalizzate.
+ */
 const normalizeString = (list) => {
 
 	if (!Array.isArray(list)) return [];
@@ -72,6 +111,14 @@ const normalizeString = (list) => {
 	return list.filter((item) => typeof item === "string").map((item) => item.trim()).filter((item) => item !== "");
 };
 
+/**
+ * Legge e normalizza un file JSON contenente un array.
+ *
+ * Restituisce `null` se il file non è leggibile, il JSON non è valido o l'array risulta vuoto.
+ *
+ * @param {string} filePath Percorso del file JSON da leggere.
+ * @returns {string[]|null} Array normalizzato oppure `null` in caso di errore o contenuto vuoto.
+ */
 const readJsonArrayFile = (filePath) => {
 
 	try {
@@ -91,6 +138,13 @@ const readJsonArrayFile = (filePath) => {
 	}
 };
 
+/**
+ * Risolve il percorso del file delle frasi, privilegiando un file esistente
+ * nel workspace e poi nella directory dell'estensione.
+ *
+ * @param {string|null|undefined} filePath Percorso configurato del file delle frasi.
+ * @returns {string|null} Percorso assoluto risolto o `null` se non configurato.
+ */
 const resolvePhrasesFilePath = (filePath) => {
 
 	if (typeof filePath === "undefined" || filePath === null || filePath === "") {
@@ -122,6 +176,16 @@ const resolvePhrasesFilePath = (filePath) => {
 	return extensionCandidate;
 };
 
+/**
+ * Carica il dataset CineLorem incluso nell'estensione.
+ *
+ * Accetta esclusivamente il dataset inglese; qualsiasi altro valore seleziona
+ * quello italiano. In caso di lettura non riuscita restituisce un messaggio
+ * di errore compatibile con il formato previsto dai chiamanti.
+ *
+ * @param {string} bundledDataset Identificatore del dataset richiesto.
+ * @returns {string[]} Elementi del dataset oppure un messaggio di errore.
+ */
 const loadBundledString = (bundledDataset) => {
 
 	const safeBundledDataset = bundledDataset === "en" ? "en" : "it";
@@ -134,6 +198,16 @@ const loadBundledString = (bundledDataset) => {
 	return ["cinelorem dataset error."];
 };
 
+/**
+ * Carica un dataset JSON personalizzato dal percorso configurato.
+ *
+ * Restituisce `null` se il percorso non è risolvibile o se il file non esiste,
+ * è vuoto o non contiene un array JSON valido; in questi casi mostra un avviso
+ * e consente al chiamante di usare il dataset incluso nell'estensione.
+ *
+ * @param {string} filePath Percorso configurato del file contenente il dataset.
+ * @returns {string[]|null} Array di stringhe caricato oppure `null` come fallback.
+ */
 const loadStringFromFile = (filePath) => {
 
 	const resolvedPath = resolvePhrasesFilePath(filePath);
@@ -157,6 +231,12 @@ const loadStringFromFile = (filePath) => {
 	return stringList;
 };
 
+/**
+ * Recupera il dataset testuale configurato, privilegiando quello personalizzato
+ * e quello letto da file rispetto alla risorsa inclusa nell'estensione.
+ *
+ * @returns {string} Il dataset disponibile.
+ */
 const getString = () => {
 
 	const config = getConfig();
@@ -177,6 +257,13 @@ const getString = () => {
 	return loadBundledString(config["bundledDataset"]);
 };
 
+/**
+ * Restituisce casualmente una stringa dal dataset Cinelorem.
+ *
+ * Restituisce un messaggio di errore se il dataset non è un array popolato.
+ *
+ * @returns {string} Stringa casuale o messaggio di errore del dataset.
+ */
 const getRandomString = () => {
 
 	const stringList = getString();
@@ -189,6 +276,14 @@ const getRandomString = () => {
 	return stringList[getRandomInt(stringList.length)];
 };
 
+/**
+ * Restituisce una copia dell'array con gli elementi ordinati casualmente.
+ *
+ * Non modifica l'array originale.
+ *
+ * @param {Array<unknown>} list Array da mescolare.
+ * @returns {Array<unknown>} Nuovo array con gli elementi in ordine casuale.
+ */
 const shuffleArray = (list) => {
 
 	const cloned = [...list];
@@ -203,6 +298,16 @@ const shuffleArray = (list) => {
 	return cloned;
 };
 
+/**
+ * Genera le stringhe da includere in un paragrafo, rispettando la gestione dei duplicati.
+ *
+ * Restituisce un messaggio di errore se il dataset non è disponibile. Quando i duplicati
+ * sono disabilitati, il numero di elementi non può superare le stringhe disponibili.
+ *
+ * @param {number} count Numero richiesto di stringhe.
+ * @param {boolean} allowDuplicatesInParagraph Indica se una stringa può essere selezionata più volte.
+ * @returns {string[]} Stringhe selezionate per il paragrafo.
+ */
 const getStringForParagraph = (count, allowDuplicatesInParagraph) => {
 
 	const safeCount = Math.max(1, count);
@@ -228,11 +333,21 @@ const getStringForParagraph = (count, allowDuplicatesInParagraph) => {
 	return shuffleArray(stringList).slice(0, Math.min(safeCount, stringList.length));
 };
 
+/**
+ * Genera una stringa casuale da inserire nella riga corrente.
+ *
+ * @returns {string} Stringa casuale generata.
+ */
 const buildLine = () => {
 
 	return getRandomString();
 };
 
+/**
+ * Crea un paragrafo combinando le frasi selezionate in base alla configurazione corrente.
+ *
+ * @returns {string} Paragrafo generato con le frasi separate da spazi.
+ */
 const buildParagraph = () => {
 
 	const config = getConfig();
@@ -241,6 +356,14 @@ const buildParagraph = () => {
 	return selectedStringList.join(" ");
 };
 
+/**
+ * Genera più paragrafi separati da una riga vuota.
+ *
+ * Garantisce almeno un paragrafo anche quando il valore richiesto è inferiore a uno.
+ *
+ * @param {number} paragraphCount Numero di paragrafi da generare.
+ * @returns {string} Paragrafi generati e separati da righe vuote.
+ */
 const buildMultipleParagraphs = (paragraphCount) => {
 
 	const safeParagraphCount = Math.max(1, paragraphCount);
@@ -254,16 +377,27 @@ const buildMultipleParagraphs = (paragraphCount) => {
 	return paragraphs.join("\n\n");
 };
 
+/**
+ * Genera e inserisce nel documento la riga costruita dalla configurazione corrente.
+ */
 const generateLine = () => {
 
 	insertText(buildLine());
 };
 
+/**
+ * Genera e inserisce nel documento attivo un paragrafo creato automaticamente.
+ */
 const generateParagraph = () => {
 
 	insertText(buildParagraph());
 };
 
+/**
+ * Richiede il numero di paragrafi da inserire e aggiunge il testo generato nell'editor attivo.
+ *
+ * L'operazione viene annullata senza modifiche se l'utente chiude il campo di input.
+ */
 const generateMultipleParagraphs = async () => {
 
 	const config = getConfig();
@@ -289,6 +423,11 @@ const generateMultipleParagraphs = async () => {
 	insertText(buildMultipleParagraphs(Number.parseInt(count, 10)));
 };
 
+/**
+ * Registra i comandi dell'estensione e li associa al ciclo di vita del contesto VS Code.
+ *
+ * @param {vscode.ExtensionContext} context Contesto dell'estensione che gestisce le risorse da eliminare.
+ */
 const activate = (context) => {
 
 	const commands = [
